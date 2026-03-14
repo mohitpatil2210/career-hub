@@ -1,0 +1,888 @@
+/* ================================================================
+   CAREERHUB — RESPONSIVE MEDIA QUERIES
+   Covers: Navbar · Jobseeker · Employer · Admin Panel · Auth · Footer
+   Breakpoints:
+     xs / mobile  : max-width 640px
+     sm / tablet  : 641px – 1024px
+     lg / desktop : 1025px+
+================================================================ */
+
+/* ================================================================
+   1.  NAVBAR
+================================================================ */
+
+/* Mobile — collapse centre nav, stack profile area */
+@media (max-width: 640px) {
+  /* Navbar bar height */
+  header .max-w-7xl {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Logo text — slightly smaller */
+  header .text-xl {
+    font-size: 1rem;
+  }
+
+  /* Role badge next to logo */
+  header [class*="rounded-full"][class*="text-xs"] {
+    display: none;
+  }
+
+  /* Profile name & role label — hide on mobile, show avatar only */
+  header .hidden.md\:block {
+    display: none !important;
+  }
+
+  /* Login button — compact */
+  header a[href="/auth"] {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  /* Profile dropdown — full-width on mobile */
+  header .absolute.right-0.top-14 {
+    width: calc(100vw - 2rem);
+    right: -1rem;
+  }
+}
+
+/* Tablet — prevent overflow */
+@media (min-width: 641px) and (max-width: 1024px) {
+  header .max-w-7xl {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  /* Reduce nav gap */
+  header nav.hidden.md\:flex {
+    gap: 1.25rem;
+  }
+}
+
+
+/* ================================================================
+   2.  HOME PAGE — ALL ROLES
+================================================================ */
+
+/* ── Hero ─────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* Hero section padding */
+  section.pt-32.pb-24 {
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+
+  /* Hero heading */
+  section.pt-32 h1.text-5xl,
+  section.pt-32 h1.md\:text-7xl {
+    font-size: 2.2rem;
+    line-height: 1.2;
+  }
+
+  /* Hero paragraph */
+  section.pt-32 p.text-xl {
+    font-size: 1rem;
+  }
+
+  /* Hero buttons — stack on mobile */
+  section.pt-32 .flex.justify-center.gap-4 {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  section.pt-32 .flex.justify-center.gap-4 a {
+    width: 100%;
+    max-width: 280px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  section.pt-32 h1.text-5xl {
+    font-size: 3rem;
+  }
+}
+
+/* ── 3-col grids → 1-col on mobile ───────────── */
+@media (max-width: 640px) {
+  .grid.md\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid.md\:grid-cols-4 {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .grid.md\:grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Section heading sizes */
+  h2.text-4xl {
+    font-size: 1.75rem;
+  }
+
+  /* Section padding */
+  section.py-20 {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  section.py-24 {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .grid.md\:grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid.md\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* ── CTA banner ───────────────────────────────── */
+@media (max-width: 640px) {
+  /* CTA inner padding */
+  .rounded-\[2rem\].p-12,
+  .rounded-3xl.p-16 {
+    padding: 2rem 1.25rem;
+  }
+
+  .rounded-\[2rem\] h2.text-4xl,
+  .rounded-\[2rem\] h2.text-5xl,
+  .rounded-3xl h2.text-4xl {
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+
+  .rounded-\[2rem\] .flex.justify-center.gap-4,
+  .rounded-3xl .flex.justify-center.gap-4,
+  .rounded-3xl .flex.flex-wrap.justify-center.gap-4 {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .rounded-\[2rem\] a,
+  .rounded-3xl a {
+    width: 100%;
+    max-width: 260px;
+    text-align: center;
+  }
+}
+
+
+/* ================================================================
+   3.  JOBS PAGE  (jobseeker)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Jobs hero */
+  section.bg-gradient-to-br.from-teal-50 {
+    padding-top: 5rem;
+    padding-bottom: 2rem;
+  }
+
+  section.bg-gradient-to-br.from-teal-50 h1 {
+    font-size: 1.75rem;
+  }
+
+  /* Search filter grid — stack vertically */
+  section.bg-gradient-to-br .grid.md\:grid-cols-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Jobs grid — single column */
+  .grid.md\:grid-cols-3.gap-6 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  section.bg-gradient-to-br .grid.md\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid.md\:grid-cols-3.gap-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+
+/* ================================================================
+   4.  JOB DETAILS PAGE  (jobseeker)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Job details main container */
+  .max-w-5xl.mx-auto {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* Action buttons row */
+  .flex.gap-3.flex-wrap {
+    flex-direction: column;
+  }
+
+  .flex.gap-3.flex-wrap button,
+  .flex.gap-3.flex-wrap a {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Job title */
+  h1.text-4xl,
+  h1.text-3xl {
+    font-size: 1.6rem;
+  }
+
+  /* Skills badge container */
+  .flex.flex-wrap.gap-2 {
+    gap: 0.4rem;
+  }
+}
+
+
+/* ================================================================
+   5.  PROFILE PAGE  (jobseeker)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Profile header card — stack avatar + info */
+  .bg-gradient-to-r.from-brand\/10 .flex.items-start.gap-6 {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Avatar size */
+  .w-24.h-24.rounded-2xl {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  /* Profile heading */
+  .bg-gradient-to-r.from-brand\/10 h1.text-4xl {
+    font-size: 1.6rem;
+  }
+
+  /* Form full width */
+  .max-w-3xl.mx-auto {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+
+/* ================================================================
+   6.  SAVED JOBS / USER APPLIED JOBS  (jobseeker)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Applied jobs table — hide some columns */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 560px;
+  }
+
+  /* Applied job card grid */
+  .grid.gap-4,
+  .grid.gap-6 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* ================================================================
+   7.  EMPLOYER DASHBOARD
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Hero */
+  .employer-dashboard-hero h1,
+  section.pt-24.pb-16 h1.text-5xl {
+    font-size: 1.8rem;
+  }
+
+  /* header flex — stack heading + button */
+  .flex.justify-between.items-start.flex-wrap.gap-6 {
+    flex-direction: column;
+  }
+
+  /* Stats grid */
+  .grid.md\:grid-cols-4.gap-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.75rem;
+  }
+
+  /* Stat card values */
+  .text-3xl.font-bold.mt-6 {
+    font-size: 1.4rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Filter buttons — wrap properly */
+  .flex.gap-3.flex-wrap {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .flex.gap-3.flex-wrap button {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.85rem;
+  }
+
+  /* Search + category select — full width */
+  .grid.md\:grid-cols-2.gap-4 {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem;
+  }
+
+  /* Job cards — single column */
+  .grid.md\:grid-cols-2.lg\:grid-cols-3.gap-6 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Stats — 2 per row */
+  .grid.md\:grid-cols-4.gap-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Job cards — 2 per row on tablet */
+  .grid.md\:grid-cols-2.lg\:grid-cols-3.gap-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+
+/* ================================================================
+   8.  POST JOB PAGE  (employer)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Hero heading */
+  section.pt-24.pb-20 h1.text-6xl {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  /* Alert notice */
+  .flex.items-center.gap-4.p-5 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Form card padding */
+  .bg-white.rounded-2xl.shadow-lg.border.p-10 {
+    padding: 1.25rem;
+  }
+
+  /* Form 2-col grids → 1-col */
+  .grid.md\:grid-cols-2.gap-8 {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem;
+  }
+
+  /* Submit button */
+  button[type="submit"].w-full {
+    font-size: 1rem;
+    padding: 0.9rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  section.pt-24.pb-20 h1.text-6xl {
+    font-size: 3rem;
+  }
+}
+
+
+/* ================================================================
+   9.  APPLIED JOBS / APPLICANTS PAGE  (employer)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Applicant action buttons */
+  .flex.gap-2 {
+    flex-wrap: wrap;
+  }
+
+  /* Table horizontal scroll */
+  .overflow-x-auto table {
+    min-width: 620px;
+  }
+}
+
+
+/* ================================================================
+   10. COMPANY PROFILE / EDIT COMPANY  (employer)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Company profile hero flex */
+  .flex.flex-col.md\:flex-row.gap-8 {
+    flex-direction: column !important;
+  }
+
+  /* Company logo/avatar */
+  .w-32.h-32,
+  .w-28.h-28 {
+    width: 5rem;
+    height: 5rem;
+    margin: 0 auto;
+  }
+
+  /* Edit company form grid */
+  .grid.md\:grid-cols-2.gap-6 {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+
+  /* Section title */
+  h1.text-4xl.font-bold {
+    font-size: 1.5rem;
+  }
+
+  /* Action buttons */
+  .flex.gap-3 {
+    flex-direction: column;
+  }
+
+  .flex.gap-3 a,
+  .flex.gap-3 button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+
+/* ================================================================
+   11. ABOUT PAGE  (all roles)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Hero */
+  section.relative.pt-24.pb-36 {
+    padding-top: 5rem;
+    padding-bottom: 6rem;
+  }
+
+  section.relative.pt-24.pb-36 h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  section.relative.pt-24.pb-36 p.text-xl {
+    font-size: 1rem;
+  }
+
+  /* Hero employer buttons — stack */
+  section.relative.pt-24.pb-36 .flex.justify-center.gap-4,
+  section.relative.pt-24.pb-36 .mt-10.flex.justify-center.gap-4 {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Stats grid — 2 per row */
+  section.-mt-16 .grid.grid-cols-2.md\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  /* Stat numbers */
+  .text-3xl.font-bold {
+    font-size: 1.4rem;
+  }
+
+  /* Features grid */
+  .grid.md\:grid-cols-3.gap-8 {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+
+  /* Timeline */
+  .space-y-6 .flex.gap-6 {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .space-y-6 .w-24 {
+    width: auto;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  section.relative.pt-24.pb-36 h1 {
+    font-size: 3rem;
+  }
+
+  .grid.md\:grid-cols-3.gap-8 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+
+/* ================================================================
+   12. CONTACT PAGE  (all roles)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Hero */
+  section.pt-20.pb-32 {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  section.pt-20.pb-32 h1 {
+    font-size: 2rem;
+  }
+
+  /* Contact cards + form — stack */
+  section.-mt-20 .grid.md\:grid-cols-2.gap-10 {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem;
+  }
+
+  /* Contact card overlap fix */
+  section.-mt-20 {
+    margin-top: -3rem;
+  }
+
+  /* Form padding */
+  .bg-white.p-10.rounded-2xl {
+    padding: 1.5rem 1rem;
+  }
+
+  /* FAQ grid */
+  .grid.gap-6 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* CTA section padding */
+  section.py-20.px-6 .container.mx-auto.bg-brand,
+  section.py-20.px-6 .container.mx-auto.bg-employer {
+    padding: 2rem 1.25rem;
+  }
+
+  section.py-20.px-6 h2.text-4xl {
+    font-size: 1.5rem;
+  }
+
+  /* CTA button row — stack */
+  section.py-20.px-6 .flex.flex-wrap.justify-center.gap-4 {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  section.py-20.px-6 .flex.flex-wrap.justify-center.gap-4 a {
+    width: 100%;
+    max-width: 260px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  section.-mt-20 .grid.md\:grid-cols-2.gap-10 {
+    gap: 2rem;
+  }
+}
+
+
+/* ================================================================
+   13. AUTH PAGE  (login / register)
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Auth container */
+  .min-h-screen.flex.items-center.justify-center {
+    align-items: flex-start;
+    padding-top: 5rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Auth card */
+  .bg-white.rounded-2xl.shadow-xl,
+  .bg-white.rounded-3xl.shadow-xl {
+    margin: 0 1rem;
+    padding: 1.75rem 1.25rem !important;
+  }
+
+  /* Auth heading */
+  .text-3xl.font-black,
+  .text-3xl.font-bold {
+    font-size: 1.5rem;
+  }
+}
+
+
+/* ================================================================
+   14. ADMIN DASHBOARD
+================================================================ */
+
+@media (max-width: 1024px) {
+  /* On tablet/mobile, hide fixed sidebar and show a top-bar instead */
+  aside.w-80.h-screen.fixed {
+    /* Make the sidebar a full top band on mobile */
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    padding: 1rem 1.25rem !important;
+    overflow-x: auto;
+  }
+
+  /* Sidebar logo + logout row */
+  aside .flex.items-center.gap-3.mb-12 {
+    margin-bottom: 0 !important;
+  }
+
+  /* Nav in sidebar — horizontal scroll row */
+  aside nav.flex-1.space-y-2 {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  /* Remove bottom spacing on sidebar when horizontal */
+  aside button.mt-auto {
+    margin-top: 0 !important;
+    margin-left: auto;
+  }
+
+  /* Main content — remove left margin */
+  main.flex-1.ml-80 {
+    margin-left: 0 !important;
+    padding: 1.5rem 1rem !important;
+  }
+
+  /* Admin layout — full width stack */
+  div.min-h-screen.flex.bg-slate-50 {
+    flex-direction: column !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Admin sidebar menu buttons — compact */
+  aside button {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+    gap: 0.4rem !important;
+    border-radius: 0.5rem !important;
+    white-space: nowrap;
+  }
+
+  /* Admin stat cards — 2 per row */
+  .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4.gap-8 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.75rem !important;
+  }
+
+  /* StatCard height */
+  .bg-white.p-8.rounded-\[2rem\].flex.flex-col.justify-between.h-48 {
+    height: auto !important;
+    padding: 1rem !important;
+  }
+
+  /* Stat value size */
+  .text-4xl.font-black {
+    font-size: 1.6rem;
+  }
+
+  /* Admin header */
+  main header.mb-12 {
+    margin-bottom: 1.5rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  main header h1.text-4xl {
+    font-size: 1.5rem;
+  }
+
+  /* Tables — allow horizontal scroll */
+  .bg-white.rounded-2xl.shadow-sm {
+    overflow-x: auto;
+  }
+
+  .bg-white.rounded-2xl table {
+    min-width: 560px;
+  }
+
+  /* Table cells — tighter padding */
+  table td,
+  table th {
+    padding: 0.75rem 1rem !important;
+  }
+
+  /* Contacts grid — 1 col */
+  .grid.grid-cols-1.md\:grid-cols-2.gap-6 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Contact card padding */
+  .bg-white.p-6.rounded-xl {
+    padding: 1.25rem !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Stat cards — 2 per row on tablet */
+  .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4.gap-8 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Table — allow horizontal scroll */
+  .bg-white.rounded-2xl.shadow-sm {
+    overflow-x: auto;
+  }
+}
+
+
+/* ================================================================
+   15. FOOTER
+================================================================ */
+
+@media (max-width: 640px) {
+  /* Footer grid — 1 column */
+  footer .grid.grid-cols-1.md\:grid-cols-4.gap-10 {
+    grid-template-columns: 1fr !important;
+    gap: 2rem;
+  }
+
+  /* Bottom footer row */
+  footer .flex.flex-col.md\:flex-row.justify-between {
+    flex-direction: column !important;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  /* Footer legal links */
+  footer .flex.gap-6 {
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Footer — 2-col layout */
+  footer .grid.grid-cols-1.md\:grid-cols-4.gap-10 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2rem;
+  }
+}
+
+
+/* ================================================================
+   16. GLOBAL HELPERS  (applied across all portals)
+================================================================ */
+
+/* Remove large container padding on mobile */
+@media (max-width: 640px) {
+  .max-w-7xl.mx-auto.px-6,
+  .container.mx-auto.px-6,
+  .max-w-6xl.mx-auto.px-6,
+  .max-w-5xl.mx-auto.px-6,
+  .max-w-4xl.mx-auto.px-6 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  /* Section vertical spacing — smaller on mobile */
+  .py-20 {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+
+  .py-24 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+
+  .pb-24 {
+    padding-bottom: 3rem !important;
+  }
+
+  /* Text sizes */
+  h1.text-5xl, h1.text-6xl, h1.text-7xl,
+  h1.md\:text-7xl {
+    font-size: 2rem !important;
+    line-height: 1.2 !important;
+  }
+
+  h2.text-4xl {
+    font-size: 1.6rem !important;
+  }
+
+  h2.text-3xl {
+    font-size: 1.35rem !important;
+  }
+
+  p.text-xl {
+    font-size: 1rem !important;
+  }
+
+  p.text-lg {
+    font-size: 0.95rem !important;
+  }
+
+  /* Cards — reduce padding */
+  .p-8.rounded-2xl {
+    padding: 1.25rem !important;
+  }
+
+  .p-6.rounded-2xl,
+  .p-6.rounded-xl {
+    padding: 1rem !important;
+  }
+
+  /* Divider margin */
+  .mt-16.text-center {
+    margin-top: 2rem !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Slightly smaller headings */
+  h1.text-6xl, h1.text-7xl {
+    font-size: 3rem;
+  }
+
+  h2.text-4xl {
+    font-size: 2rem;
+  }
+}
+
+/* Prevent horizontal overflow globally */
+html, body {
+  overflow-x: hidden;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Touch-friendly tap targets */
+@media (max-width: 640px) {
+  button, a {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,207 @@
+/* ===============================
+   GLOBAL FONT + BASE RESET
+================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: linear-gradient(
+    135deg,
+    #f0fdf4 0%,
+    #ffffff 50%,
+    #e0f2fe 100%
+  );
+}
+
+/* ===============================
+   DRIBBBLE BACKGROUND SYSTEM
+================================ */
+
+.bg-app {
+  background: linear-gradient(
+    135deg,
+    #f0fdf4 0%,
+    #ffffff 50%,
+    #e0f2fe 100%
+  );
+}
+
+/* Glow blobs */
+.bg-glow::before {
+  content: "";
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -100px;
+  background: #14b8a6;
+  filter: blur(160px);
+  opacity: 0.15;
+  z-index: -1;
+}
+
+.bg-glow::after {
+  content: "";
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  bottom: -100px;
+  right: -100px;
+  background: #06b6d4;
+  filter: blur(160px);
+  opacity: 0.15;
+  z-index: -1;
+}
+
+/* ===============================
+   GLASS CARD SYSTEM
+================================ */
+
+.card-glass {
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.4);
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.06),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+/* Hover Lift */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.12);
+}
+
+/* ===============================
+   BUTTON SYSTEM
+================================ */
+
+.btn-primary {
+  /* background: #2563eb; */
+  color: white;
+  padding: 12px 26px;
+  border-radius: 14px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.btn-primary:hover {
+  /* background: #1d4ed8; */
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  /* background: #f1f5f9; */
+  color: #0f172a;
+  padding: 12px 26px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+/* ===============================
+   INPUT SYSTEM
+================================ */
+
+.input-modern {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  transition: all 0.25s ease;
+}
+
+.input-modern:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+/* ===============================
+   STAT CARD
+================================ */
+
+.stat-card {
+  padding: 30px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+}
+
+/* ===============================
+   SCROLLBAR STYLE
+================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+/* ===============================
+   TEXT UTILITIES
+================================ */
+
+.text-gradient {
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===============================
+   SHADOW SYSTEM
+================================ */
+
+.shadow-soft {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.shadow-premium {
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.12);
+}
+
+/* ===============================
+   BORDER RADIUS SYSTEM
+================================ */
+
+.radius-xl {
+  border-radius: 20px;
+}
+
+.radius-2xl {
+  border-radius: 28px;
+}
+
+.radius-3xl {
+  border-radius: 36px;
+}
+.input {
+  @apply w-full p-4 border border-gray-200 rounded-xl 
+  focus:ring-2 focus:ring-brand/30 focus:border-brand outline-none;
+}
+
+
+.icon {
+  @apply absolute left-3 top-4 text-gray-400;
+}

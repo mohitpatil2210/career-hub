@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom */
+.glass {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(6px);
+}
+body {
+  @apply bg-gradient-to-b from-gray-50 to-gray-100;
+}
+.card {
+  @apply bg-white rounded-lg shadow-md p-5;
+}
+
+.nav-link {
+  @apply transition-all duration-300 font-bold text-gray-500 hover:text-brand flex items-center gap-2 relative;
+}
+
+.nav-link.active {
+  @apply text-brand;
+}
+
+.nav-link.active::after {
+  content: "";
+  @apply absolute bottom-[-18px] left-0 w-full h-0.5 bg-brand rounded-full;
+}
+
+.btn-primary {
+  @apply px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand/90 transition font-medium shadow;
+}
+
+.btn-outline {
+  @apply px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100 font-medium transition;
+}
+
+.mobile-link {
+  @apply text-gray-700 text-base font-medium hover:text-brand transition;
+}
+.input {
+  @apply w-full p-3 rounded-xl border border-gray-300 focus:border-brand focus:ring-2 focus:ring-brand/40 outline-none transition;
+}
+
+.btn-primary {
+  @apply px-4 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand/90 transition shadow-md;
+}
+
+.btn-outline {
+  @apply px-4 py-3 border rounded-xl font-semibold text-gray-700 hover:bg-gray-100 transition;
+}
+.card {
+  @apply bg-white shadow rounded-2xl p-6 border border-gray-200;
+}
+
+.btn-primary {
+  @apply px-4 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand/90 transition shadow-md;
+}
+
+.btn-outline {
+  @apply px-4 py-3 border rounded-xl font-semibold text-gray-700 hover:bg-gray-100 transition;
+}
+
+.input {
+  @apply w-full p-3 rounded-xl border border-gray-300 focus:border-brand focus:ring-2 focus:ring-brand/40 outline-none transition;
+}
+
+.dropdown-card {
+  @apply absolute top-12 left-0 w-52 bg-white border rounded-xl shadow-lg py-2 z-50;
+}
+
+.dropdown-item {
+  @apply block px-4 py-2 hover:bg-gray-50 hover:text-brand transition;
+}
+
+.profile-dropdown {
+  @apply absolute right-0 top-14 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50;
+}
+
+.premium-input {
+  @apply w-full px-5 py-4 rounded-2xl bg-gray-50/50 border border-gray-200 text-gray-900 font-medium transition-all outline-none;
+}
+
+.premium-input:focus {
+  @apply bg-white border-brand ring-4 ring-brand/5 shadow-sm;
+}
+
+.premium-input::placeholder {
+  @apply text-gray-400 font-normal;
+}
+
+/* ====================================
+   EMPLOYER THEME OVERRIDES
+==================================== */
+
+/* Employer nav links — violet accent */
+.employer-nav .nav-link {
+  @apply hover:text-employer;
+}
+.employer-nav .nav-link.active {
+  @apply text-employer;
+}
+.employer-nav .nav-link.active::after {
+  @apply bg-employer;
+}
+
+/* Employer premium input focus */
+.role-employer .premium-input:focus {
+  @apply border-employer ring-employer/5;
+}
+
+/* Employer scrollbar */
+.role-employer ::-webkit-scrollbar-thumb {
+  background: #c4b5fd;
+}
+.role-employer ::-webkit-scrollbar-thumb:hover {
+  background: #7c3aed;
+}
+
+/* Employer dropdown item hover */
+.role-employer .dropdown-item {
+  @apply hover:text-employer;
+}
+
+/* Employer input focus */
+.role-employer .input {
+  @apply focus:border-employer focus:ring-employer/40;
+}
