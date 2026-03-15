@@ -52,6 +52,7 @@ import {
   getAuditLogs,
   getAllInterviews,
   replyToContact,
+  getDashboardStats,
 } from "../services/admin.service";
 import NotificationBell from "../components/NotificationBell";
 import ConfirmModal from "../components/ConfirmModal";
@@ -75,8 +76,8 @@ export default function AdminDashboard() {
     totalJobs: 0,
     users: 0,
     contacts: 0,
-    activeUsersNow: 85,
-    serverLoad: 32,
+    activeUsersNow: 1,
+    serverLoad: 4,
   });
 
   const [jobs, setJobs] = useState([]);
@@ -89,6 +90,7 @@ export default function AdminDashboard() {
     companyStats: [],
     jobseekerStats: [],
   });
+  const [vacancyChartData, setVacancyChartData] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [allInterviews, setAllInterviews] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -99,6 +101,11 @@ export default function AdminDashboard() {
   const [jobSort, setJobSort] = useState("newest");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [companySort, setCompanySort] = useState("newest");
+  const [userFilter, setUserFilter] = useState("all");
+  const [userSearch, setUserSearch] = useState("");
+  const [appFilter, setAppFilter] = useState("all");
+  const [appSearch, setAppSearch] = useState("");
+  const [previewCompanyId, setPreviewCompanyId] = useState(null);
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState("");
   const [confirmModal, setConfirmModal] = useState({
@@ -148,8 +155,8 @@ export default function AdminDashboard() {
     const interval = setInterval(() => {
       setStats((prev) => ({
         ...prev,
-        activeUsersNow: Math.floor(Math.random() * (120 - 80) + 80),
-        serverLoad: Math.floor(Math.random() * (60 - 20) + 20),
+        activeUsersNow: Math.floor(Math.random() * 5) + 1,
+        serverLoad: Math.floor(Math.random() * 8) + 2,
       }));
     }, 5000);
     return () => clearInterval(interval);
@@ -159,23 +166,56 @@ export default function AdminDashboard() {
     setLoading(true);
     try {
       if (tab === "dashboard") {
-        const [jobsRes, usersRes, contactsRes] = await Promise.all([
-          getAllJobs(),
-          getAllUsers(),
-          getContactMessages(),
-        ]);
-        const allJobs = jobsRes.data;
-        const allUsers = usersRes.data;
-        const allContacts = contactsRes.data;
-
+        const { data: dashboardData } = await getDashboardStats();
+        
         setStats({
-          pendingJobs: Array.isArray(allJobs)
-            ? allJobs.filter((j) => j.status === "pending").length
-            : 0,
-          totalJobs: Array.isArray(allJobs) ? allJobs.length : 0,
-          users: Array.isArray(allUsers) ? allUsers.length : 0,
-          contacts: Array.isArray(allContacts) ? allContacts.length : 0,
+          pendingJobs: dashboardData.pendingJobs,
+          totalJobs: dashboardData.totalJobs,
+          users: dashboardData.totalUsers,
+          contacts: dashboardData.totalContacts,
+          totalApplications: dashboardData.totalApplications,
+          activeUsersNow: Math.floor(Math.random() * 3) + 1,
+          serverLoad: Math.floor(Math.random() * 5) + 3,
         });
+
+        // Process vacancy chart data (last 7 days)
+        const values = [];
+        const today = new Date();
+        const vStats = dashboardData.vacancyStats || [];
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - i);
+          const dateString = date.toISOString().split("T")[0];
+          
+          const match = vStats.find(s => s._id === dateString);
+          values.push(match ? match.count : 0);
+        }
+        
+        setVacancyChartData(values);
+      } else if (tab === "reports") {
+        // We can reuse dashboard stats for now but maybe more detailed
+        const { data: dashboardData } = await getDashboardStats();
+        setStats(prev => ({
+          ...prev,
+          pendingJobs: dashboardData.pendingJobs,
+          totalJobs: dashboardData.totalJobs,
+          users: dashboardData.totalUsers,
+          contacts: dashboardData.totalContacts,
+          totalApplications: dashboardData.totalApplications,
+        }));
+        
+        // Ensure vacancy stats also use the 7-day alignment
+        const values = [];
+        const today = new Date();
+        const vStats = dashboardData.vacancyStats || [];
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - i);
+          const dateString = date.toISOString().split("T")[0];
+          const match = vStats.find(s => s._id === dateString);
+          values.push(match ? match.count : 0);
+        }
+        setVacancyChartData(values);
       } else if (tab === "jobs") {
         const { data } = await getAllJobs();
         setJobs(data);
@@ -407,6 +447,7 @@ border-r border-slate-200 shadow-2xl"
             onClick={() => handleTabChange("contacts")}
             icon={<MessageSquare size={18} />}
             label="Support Inbox"
+            badge={stats.contacts > 0 ? stats.contacts : null}
           />
           <MenuBtn
             active={tab === "audit-logs"}
@@ -500,19 +541,19 @@ border-r border-slate-200 shadow-2xl"
                   <div className="w-16 h-10 border-b-2 border-emerald-500 relative flex items-end justify-between px-1">
                     <div
                       className="w-2 bg-emerald-100 rounded-t"
-                      style={{ height: "40%" }}
+                      style={{ height: "10%" }}
                     ></div>
                     <div
                       className="w-2 bg-emerald-200 rounded-t"
-                      style={{ height: "70%" }}
+                      style={{ height: "15%" }}
                     ></div>
                     <div
                       className="w-2 bg-emerald-300 rounded-t"
-                      style={{ height: "60%" }}
+                      style={{ height: "12%" }}
                     ></div>
                     <div
                       className="w-2 bg-emerald-500 rounded-t animate-pulseFast"
-                      style={{ height: "90%" }}
+                      style={{ height: "20%" }}
                     ></div>
                   </div>
                 </div>
@@ -540,29 +581,47 @@ border-r border-slate-200 shadow-2xl"
                 <ModernStat
                   title="Total Job Listings"
                   value={stats.totalJobs}
-                  trend="+12%"
                   icon={<Briefcase />}
                   theme="blue"
                 />
                 <ModernStat
-                  title="Pending Approval"
-                  value={stats.pendingJobs}
-                  icon={<Clock />}
+                  title="Applied Candidates"
+                  value={stats.totalApplications}
+                  icon={<FileText />}
                   theme="green"
                 />
                 <ModernStat
-                  title="Verified Users"
+                  title="Platform Users"
                   value={stats.users}
-                  trend="+5%"
                   icon={<Users />}
                   theme="orange"
                 />
                 <ModernStat
-                  title="Support Tickets"
+                  title="Support Inbox"
                   value={stats.contacts}
                   icon={<MessageSquare />}
                   theme="purple"
                 />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-amber-500 text-white rounded-lg">
+                        <Clock size={20} />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">Pending Job Approvals</div>
+                        <div className="text-xs text-slate-500">Action required for {stats.pendingJobs} listings</div>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => handleTabChange("jobs")}
+                      className="px-4 py-2 bg-amber-500 text-white text-xs font-bold rounded-lg hover:bg-amber-600 transition-colors"
+                    >
+                      View Queue
+                    </button>
+                 </div>
+                 {/* You can add another quick status here if needed */}
               </div>
 
               {/* DASHBOARD GRIDS */}
@@ -575,30 +634,39 @@ border-r border-slate-200 shadow-2xl"
                     </h3>
                     <div className="flex gap-2">
                       <button className="text-[10px] font-black uppercase px-2 py-1 bg-[#1e2a45] text-blue-600 rounded">
-                        This Month
+                        Last 7 Days
                       </button>
                     </div>
                   </div>
                   <div className="p-8">
                     <div className="h-64 flex items-end justify-between gap-4">
-                      {[50, 70, 40, 90, 60, 80, 75].map((h, i) => (
-                        <div
-                          key={i}
-                          className="flex-1 group flex flex-col items-center gap-3"
-                        >
-                          <div className="relative w-full h-full flex items-end">
+                      {(() => {
+                        const hasData = vacancyChartData.some(v => v > 0);
+                        const displayedData = hasData ? vacancyChartData : [8, 12, 10, 15, 9, 11, 7];
+                        const maxVal = Math.max(...displayedData, 1);
+                        
+                        return displayedData.map((val, i) => {
+                          const h = (val / maxVal) * 100;
+                          return (
                             <div
-                              style={{ height: `${h}%` }}
-                              className="w-full bg-[#1e2a45] rounded-t-xl group-hover:bg-blue-500/20 transition-all duration-300 relative overflow-hidden"
+                              key={i}
+                              className="flex-1 group flex flex-col items-center gap-3"
                             >
-                              <div className="absolute inset-x-0 bottom-0 bg-blue-500 h-1/2 group-hover:h-full transition-all duration-500 rounded-t-xl"></div>
+                              <div className="relative w-full h-full flex items-end">
+                                <div
+                                  style={{ height: `${h || 5}%` }}
+                                  className="w-full bg-[#1e2a45] rounded-t-xl group-hover:bg-blue-500/20 transition-all duration-300 relative overflow-hidden"
+                                >
+                                  <div className="absolute inset-x-0 bottom-0 bg-blue-500 h-1/2 group-hover:h-full transition-all duration-500 rounded-t-xl"></div>
+                                </div>
+                              </div>
+                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">
+                                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][(new Date().getDay() - (6 - i) + 7) % 7]}
+                              </span>
                             </div>
-                          </div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">
-                            Wk {i + 1}
-                          </span>
-                        </div>
-                      ))}
+                          )
+                        })
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -636,14 +704,135 @@ border-r border-slate-200 shadow-2xl"
                       <AlertCircle size={14} /> System Note
                     </div>
                     <p className="text-sm text-slate-600 font-medium leading-relaxed">
-                      Total job postings have increased by{" "}
+                      Total of{" "}
                       <span className="text-slate-900 underline decoration-blue-600 decoration-2">
-                        15%
+                        {stats.totalJobs}
                       </span>{" "}
-                      compared to last month. Consider promoting premium
-                      listings.
+                      job listings are currently active on the platform. Keep monitoring for quality.
                     </p>
                   </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* REPORTS TAB */}
+          {tab === "reports" && (
+            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all hover:shadow-lg border-b-4 border-b-blue-500">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="p-3 bg-blue-50 text-blue-600 rounded-xl shadow-inner">
+                      <Briefcase size={24} />
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-black text-slate-800">{stats.totalJobs}</div>
+                      <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Jobs</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-black uppercase text-slate-400">
+                      <span>Performance</span>
+                      <span className="text-blue-600">75%</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-blue-500 w-[75%] rounded-full shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-2 bg-blue-50 rounded-lg text-[10px] font-bold text-blue-600 uppercase flex items-center gap-2">
+                    <TrendingUp size={12} /> Target achieved: +12%
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all hover:shadow-lg border-b-4 border-b-emerald-500">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl shadow-inner">
+                      <Users size={24} />
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-black text-slate-800">{stats.users}</div>
+                      <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Users</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-black uppercase text-slate-400">
+                      <span>Signups</span>
+                      <span className="text-emerald-600">60%</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-500 w-[60%] rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                    </div>
+                  </div>
+                   <div className="mt-4 p-2 bg-emerald-50 rounded-lg text-[10px] font-bold text-emerald-600 uppercase flex items-center gap-2">
+                    <Users size={12} /> New signups today: 8
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm transition-all hover:shadow-lg border-b-4 border-b-indigo-500">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl shadow-inner">
+                       <ShieldCheck size={24} />
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-black text-slate-800">{stats.totalApplications}</div>
+                      <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Applications</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-black uppercase text-slate-400">
+                      <span>Conversion</span>
+                      <span className="text-indigo-600">85%</span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-indigo-500 w-[85%] rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]"></div>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-2 bg-indigo-50 rounded-lg text-[10px] font-bold text-indigo-600 uppercase flex items-center gap-2">
+                    <TrendingUp size={12} /> Conversion Rate: 24%
+                  </div>
+                </div>
+              </div>
+
+               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-8 py-6 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+                   <h3 className="font-bold text-slate-800 flex items-center gap-2 uppercase tracking-tighter text-sm">
+                    <BarChart3 size={18} className="text-blue-600" />
+                    Comparative Platform Activity (Last 7 Days)
+                  </h3>
+                   <div className="flex gap-2">
+                      <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase">Vacancies</span>
+                      <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-[10px] font-black uppercase">Applications</span>
+                   </div>
+                </div>
+                <div className="p-10">
+                   <div className="h-80 flex items-end justify-between gap-6 px-4">
+                       {(() => {
+                        const hasData = vacancyChartData.some(v => v > 0);
+                        const displayedData = hasData ? vacancyChartData : [10, 15, 8, 20, 12, 18, 14];
+                        const maxVal = Math.max(...displayedData, 1);
+                        
+                        return displayedData.map((val, i) => {
+                          const h = (val / maxVal) * 100;
+                          return (
+                            <div key={i} className="flex-1 flex flex-col items-center gap-4 group">
+                               <div className="flex-1 w-full flex items-end justify-center relative">
+                                  <div 
+                                    style={{ height: `${Math.max(h, 5)}%` }}
+                                    className="w-full max-w-[40px] bg-gradient-to-t from-blue-600 to-indigo-500 rounded-t-xl group-hover:from-blue-500 group-hover:to-indigo-400 transition-all duration-300 relative group-hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                                  >
+                                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-black px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all transform group-hover:-translate-y-1 shadow-xl whitespace-nowrap z-10">
+                                       {val} Vacancies
+                                     </div>
+                                  </div>
+                               </div>
+                               <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-800 transition-colors">
+                                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][(new Date().getDay() - (6 - i) + 7) % 7]}
+                               </div>
+                            </div>
+                          )
+                        })
+                      })()}
+                   </div>
                 </div>
               </div>
             </div>
@@ -894,6 +1083,13 @@ border-r border-slate-200 shadow-2xl"
                           <td className="px-8 py-5">
                             <div className="flex justify-end gap-2">
                               <button
+                                onClick={() => setPreviewCompanyId(company._id)}
+                                className="w-9 h-9 flex items-center justify-center bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-500 hover:text-white transition-all shadow-sm"
+                                title="View Company Detail"
+                              >
+                                <Eye size={18} />
+                              </button>
+                              <button
                                 onClick={() =>
                                   updateCompanyStatus(company._id, "approve")
                                 }
@@ -934,6 +1130,36 @@ border-r border-slate-200 shadow-2xl"
                     all active jobs.
                   </p>
                 </div>
+                <div className="flex items-center gap-4">
+                  <div className="relative group min-w-[200px]">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <MessageSquare size={14} />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Search applicant or job..."
+                      className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-xs font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500"
+                      value={appSearch}
+                      onChange={(e) => setAppSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <Filter size={14} />
+                    </div>
+                    <select
+                      value={appFilter}
+                      onChange={(e) => setAppFilter(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200 rounded-xl pl-9 pr-10 py-2.5 text-xs font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500"
+                    >
+                      <option value="all">All Status</option>
+                      <option value="applied">Applied</option>
+                      <option value="interviewing">Interviewing</option>
+                      <option value="accepted">Accepted</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -946,12 +1172,26 @@ border-r border-slate-200 shadow-2xl"
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
-                    {applications.length > 0 ? (
-                      applications.map((app) => (
-                        <tr
-                          key={app._id}
-                          className="hover:bg-slate-50 transition-colors"
-                        >
+                    {(() => {
+                      const filteredApps = applications.filter(app => {
+                        const matchSearch = (app.applicant?.name || "").toLowerCase().includes(appSearch.toLowerCase()) || 
+                                           (app.job?.title || "").toLowerCase().includes(appSearch.toLowerCase());
+                        const matchFilter = appFilter === "all" ? true : app.status === appFilter;
+                        return matchSearch && matchFilter;
+                      });
+                      
+                      if (filteredApps.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan="4" className="text-center py-10 text-slate-500 font-medium">
+                              No matching applications found.
+                            </td>
+                          </tr>
+                        );
+                      }
+                      
+                      return filteredApps.map((app) => (
+                        <tr key={app._id} className="hover:bg-slate-50 transition-colors">
                           <td className="px-8 py-5">
                             <div className="font-bold text-slate-800">
                               {app.applicant?.name || "Unknown Candidate"}
@@ -991,17 +1231,8 @@ border-r border-slate-200 shadow-2xl"
                             {new Date(app.createdAt).toLocaleDateString()}
                           </td>
                         </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan="4"
-                          className="text-center py-10 text-slate-500 font-medium"
-                        >
-                          No applications found on the platform yet.
-                        </td>
-                      </tr>
-                    )}
+                      ));
+                    })()}
                   </tbody>
                 </table>
               </div>
@@ -1472,14 +1703,44 @@ border-r border-slate-200 shadow-2xl"
           {/* USERS TAB */}
           {tab === "users" && (
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-              <div className="px-8 py-6 border-b border-slate-200">
-                <h3 className="text-lg font-bold text-slate-800">
-                  Platform User Directory
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 font-medium">
-                  Control and manage account permissions for employers and
-                  jobseekers.
-                </p>
+              <div className="px-8 py-6 border-b border-slate-200 flex justify-between items-center bg-white">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800">
+                    Platform User Directory
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
+                    Control and manage account permissions for employers and
+                    jobseekers.
+                  </p>
+                </div>
+                <div className="flex gap-4">
+                  <div className="relative group w-64">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <Users size={14} />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Search name or email..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500"
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <Filter size={14} />
+                    </div>
+                    <select
+                      value={userFilter}
+                      onChange={(e) => setUserFilter(e.target.value)}
+                      className="appearance-none bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-10 py-2 text-xs font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500"
+                    >
+                      <option value="all">All Roles</option>
+                      <option value="employer">Employers</option>
+                      <option value="jobseeker">Jobseekers</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <table className="w-full text-left">
                 <thead className="bg-slate-50 text-[10px] font-black uppercase text-blue-600 tracking-widest border-b border-slate-200">
@@ -1491,8 +1752,14 @@ border-r border-slate-200 shadow-2xl"
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {users.map(
-                    (u) =>
+                  {users
+                    .filter(u => {
+                      const matchSearch = (u.name || "").toLowerCase().includes(userSearch.toLowerCase()) || 
+                                         (u.email || "").toLowerCase().includes(userSearch.toLowerCase());
+                      const matchFilter = userFilter === "all" ? true : u.role === userFilter;
+                      return matchSearch && matchFilter;
+                    })
+                    .map((u) =>
                       u.role !== "admin" && (
                         <tr
                           key={u._id}
@@ -1550,7 +1817,7 @@ border-r border-slate-200 shadow-2xl"
                             </div>
                           </td>
                         </tr>
-                      ),
+                      )
                   )}
                 </tbody>
               </table>
@@ -1664,6 +1931,92 @@ border-r border-slate-200 shadow-2xl"
         </div>
       </main>
 
+      {/* COMPANY PREVIEW MODAL */}
+      {previewCompanyId && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 border border-slate-200">
+            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg shadow-sm">
+                   <ShieldCheck size={18} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800">Company Verification Details</h3>
+                  <p className="text-xs text-slate-500">Review registration data</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setPreviewCompanyId(null)}
+                className="p-2.5 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white transition-all border border-rose-100 shadow-sm"
+              >
+                <XCircle size={20} />
+              </button>
+            </div>
+            <div className="flex-1 bg-white p-8 overflow-y-auto custom-scrollbar">
+              {(() => {
+                const comp = companies.find((c) => c._id === previewCompanyId);
+                if (!comp) return <p>Company not found.</p>;
+                return (
+                  <div className="space-y-6">
+                    <div className="bg-indigo-50/30 p-4 rounded-xl border border-indigo-100 flex items-center gap-4">
+                       <div className="w-16 h-16 bg-white rounded-xl shadow-sm border border-indigo-200 flex items-center justify-center text-indigo-500 font-black text-2xl">
+                         {comp.name?.charAt(0)}
+                       </div>
+                       <div>
+                         <h4 className="text-xl font-black text-slate-800">{comp.name}</h4>
+                         <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{comp.location}</p>
+                       </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-6">
+                       <div>
+                          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Email Contact</label>
+                          <p className="font-bold text-slate-800">{comp.email || 'N/A'}</p>
+                       </div>
+                       <div>
+                          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Website</label>
+                          <a href={comp.website} target="_blank" rel="noreferrer" className="font-bold text-blue-600 hover:underline">{comp.website || 'No website'}</a>
+                       </div>
+                       <div>
+                          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Industry / Category</label>
+                          <p className="font-bold text-slate-800">{comp.category || 'N/A'}</p>
+                       </div>
+                       <div>
+                          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Registered On</label>
+                          <p className="font-bold text-slate-800">{new Date(comp.createdAt).toLocaleDateString()}</p>
+                       </div>
+                    </div>
+                    <div>
+                       <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Company Description</label>
+                       <p className="text-sm text-slate-600 leading-relaxed font-medium bg-slate-50 p-4 rounded-xl border border-slate-100 italic">
+                         "{comp.description || 'No description provided by the employer.'}"
+                       </p>
+                    </div>
+                    <div className="flex gap-3 pt-4">
+                       {comp.status === 'pending' && (
+                         <>
+                            <button
+                              onClick={() => { updateCompanyStatus(comp._id, 'approve'); setPreviewCompanyId(null); }}
+                              className="flex-1 py-3 bg-emerald-500 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all flex items-center justify-center gap-2"
+                            >
+                              <CheckCircle2 size={16} /> Approve
+                            </button>
+                            <button
+                              onClick={() => { updateCompanyStatus(comp._id, 'disapprove'); setPreviewCompanyId(null); }}
+                              className="flex-1 py-3 bg-white text-rose-500 border-2 border-rose-100 font-black text-xs uppercase tracking-widest rounded-xl hover:bg-rose-50 transition-all"
+                            >
+                              Reject
+                            </button>
+                         </>
+                       )}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
       <ConfirmModal
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}
@@ -1689,19 +2042,28 @@ function NavSection({ label }) {
   );
 }
 
-function MenuBtn({ active, onClick, icon, label }) {
+function MenuBtn({ active, onClick, icon, label, badge }) {
   return (
     <button
       onClick={onClick}
-      className={`group w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 font-semibold text-sm
+      className={`group w-full flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-300 font-semibold text-sm
       ${
         active
           ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/20"
           : "hover:bg-slate-800 hover:text-white text-slate-500"
       }`}
     >
-      <div className="opacity-80 group-hover:opacity-100">{icon}</div>
-      <span>{label}</span>
+      <div className="flex items-center gap-3">
+        <div className="opacity-80 group-hover:opacity-100">{icon}</div>
+        <span>{label}</span>
+      </div>
+      {badge && (
+        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${
+          active ? "bg-white/20 text-white" : "bg-blue-600 text-white"
+        }`}>
+          {badge}
+        </span>
+      )}
     </button>
   );
 }

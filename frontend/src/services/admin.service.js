@@ -1,5 +1,8 @@
 import API from "./api";
 
+// ─── Admin: get dashboard stats ───
+export const getDashboardStats = () => API.get("/admin/stats");
+
 // ─── Admin: get all jobs ───
 export const getAllJobs = () => API.get("/admin/jobs");
 

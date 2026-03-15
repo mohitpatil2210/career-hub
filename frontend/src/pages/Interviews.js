@@ -108,6 +108,27 @@ export default function Interviews() {
                     <p className="text-gray-500 mt-2">Track and manage your upcoming candidate schedules.</p>
                 </div>
 
+                {/* INTERVIEW ALERTS */}
+                {interviews.some(int => {
+                    const diff = new Date(int.date).getTime() - new Date().getTime();
+                    return diff > 0 && diff < 86400000;
+                }) && (
+                    <div className="mb-8 bg-gradient-to-r from-amber-500 to-orange-600 rounded-[2rem] p-6 text-white shadow-xl shadow-orange-500/20 flex flex-col md:flex-row items-center justify-between gap-6 animate-pulse">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
+                                <Clock size={24} className="text-white" />
+                            </div>
+                            <div>
+                                <h3 className="font-black text-lg">Interview Alert!</h3>
+                                <p className="text-white/80 font-medium">You have interviews scheduled within the next 24 hours. Get ready!</p>
+                            </div>
+                        </div>
+                        <button className="px-6 py-3 bg-white text-orange-600 font-black rounded-xl hover:bg-orange-50 transition-colors shadow-lg">
+                            Prepare Now
+                        </button>
+                    </div>
+                )}
+
                 {/* CONTROLS */}
                 <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row gap-6 items-center justify-between">
                     <div className="relative w-full md:w-96">

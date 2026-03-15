@@ -18,6 +18,45 @@ async function isAdmin(req, res, next) {
   next();
 }
 
+router.get("/stats", auth, isAdmin, async (req, res) => {
+  try {
+    const totalJobs = await Job.countDocuments();
+    const pendingJobs = await Job.countDocuments({ status: "pending" });
+    const totalUsers = await User.countDocuments();
+    const totalContacts = await Contact.countDocuments({ status: "pending" });
+    const totalApplications = await Application.countDocuments();
+
+    // Stats for the "Vacancy Stats" chart (last 7 days/weeks)
+    // For simplicity, let's get the count of jobs created in the last 7 days as a starting point
+    // or group by day for the last 7 days.
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    const vacancyStats = await Job.aggregate([
+      { $match: { createdAt: { $gte: sevenDaysAgo } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    res.json({
+      totalJobs,
+      pendingJobs,
+      totalUsers,
+      totalContacts,
+      totalApplications,
+      vacancyStats,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server error");
+  }
+});
+
 /* ================= JOBS ================= */
 
 // ✓ All jobs (approved, pending, rejected)

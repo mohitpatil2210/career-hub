@@ -327,11 +327,14 @@ function JobSeekerBenefits() {
             const isClickable =
               item.title === "Smart Job Matching" ||
               item.title === "Career Growth" ||
-              item.title === "Resume Visibility";
+              item.title === "Resume Visibility" ||
+              item.title === "Easy Apply" ||
+              item.title === "Interview Alerts";
 
             let linkTo = "/smart-job";
             if (item.title === "Resume Visibility") linkTo = "/resume-builder";
-            if (item.title === "Career Growth") linkTo = "/jobs";
+            if (item.title === "Career Growth" || item.title === "Easy Apply") linkTo = "/jobs";
+            if (item.title === "Interview Alerts") linkTo = "/interviews";
             const content = (
               <div
                 className={`h-full bg-gray-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition text-center group ${isClickable ? "cursor-pointer hover:bg-brand/5" : ""}`}

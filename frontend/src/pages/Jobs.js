@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, MapPin, Briefcase, IndianRupee } from "lucide-react";
-import { getJobs, getMyJobs, getCategories } from "../services/job.service";
+import { getJobs, getMyJobs, getCategories, applyToJob } from "../services/job.service";
 
 export default function Jobs() {
   const [jobs, setJobs] = useState([]);
@@ -9,11 +9,41 @@ export default function Jobs() {
   const [location, setLocation] = useState("");
   const [category, setCategory] = useState("");
   const [availableCategories, setAvailableCategories] = useState([]);
+  const [applying, setApplying] = useState(null);
 
   useEffect(() => {
     fetchJobs();
     fetchCategories();
   }, [q, location, category]);
+
+  const handleEasyApply = async (job) => {
+    const userString = localStorage.getItem("user");
+    if (!userString) {
+      alert("Please login to apply.");
+      window.location.href = "/login";
+      return;
+    }
+
+    const user = JSON.parse(userString);
+    if (user.role !== "jobseeker") {
+      alert("Only jobseekers can apply for jobs.");
+      return;
+    }
+
+    setApplying(job._id);
+    try {
+      await applyToJob(job._id, {
+        coverLetter: "Applied via Easy Apply",
+        mobile: user.mobile || "Not Provided"
+      });
+      alert(`Applied successfully to ${job.title}!`);
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.msg || "Failed to apply. Have you built your resume?");
+    } finally {
+      setApplying(null);
+    }
+  };
 
   async function fetchCategories() {
     try {
@@ -217,10 +247,27 @@ export default function Jobs() {
                   </div>
                 )}
 
-                {/* Button */}
-                <button className="w-full py-2 bg-brand text-white rounded-lg font-semibold hover:bg-brand/90 transition mt-auto">
-                  View Details
-                </button>
+                {/* Easy Apply Button */}
+                <div className="flex gap-2 mt-auto">
+                   <button 
+                    disabled={applying === job._id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleEasyApply(job);
+                    }}
+                    className={`flex-1 py-2.5 ${applying === job._id ? 'bg-gray-400' : 'bg-brand'} text-white rounded-xl font-bold hover:bg-brand/90 transition shadow-lg shadow-brand/20 active:scale-95 text-xs uppercase tracking-wider flex items-center justify-center`}
+                  >
+                    {applying === job._id ? (
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    ) : (
+                      "Easy Apply"
+                    )}
+                  </button>
+                  <button className="p-2.5 bg-gray-50 text-gray-400 rounded-xl hover:text-brand hover:bg-brand/10 transition border border-gray-100">
+                    <Search size={18} />
+                  </button>
+                </div>
               </Link>
             ))}
           </div>
